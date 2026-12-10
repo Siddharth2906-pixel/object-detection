@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Web App (Flask - ods/app.py)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/ods/app.py",
+      "cwd": "${workspaceFolder}/ods",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Run Live Camera (OpenCV - ods/main.py)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/ods/main.py",
+      "cwd": "${workspaceFolder}/ods",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}
