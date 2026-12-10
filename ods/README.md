@@ -1,18 +1,17 @@
-# Object Detection (`ods`)
+# Object Detection System (Flask + OpenCV)
 
-Real-time object detection script powered by **OpenCV DNN** and **SSD MobileNet V3 (COCO)**.
+Web UI and standalone OpenCV detector powered by **SSD MobileNet V3 (COCO)**.
 
 ## Quick Start
 
-From the repository root:
-```bash
-pip install -r requirements.txt
-python ods/main.py
-```
+1. Install dependencies (Python 3.10+):
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Start the web app:
+   ```bash
+   python app.py
+   ```
+3. Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
 
-Or inside this folder:
-```bash
-python main.py
-```
-
-Press `q` or `Esc` to exit the live camera window. See the [root README](../README.md) for full CLI options and troubleshooting.
+For standalone desktop OpenCV mode (`python main.py`), API details, and cloud deployment instructions, see the [root README](../README.md).

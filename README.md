@@ -1,40 +1,40 @@
-# Real-Time Object Detection (SSD MobileNet V3 + OpenCV)
+# Object Detection System (Flask + OpenCV)
 
-A lightweight, real-time object detection application built with **Python**, **OpenCV DNN**, and the **SSD MobileNet V3 (COCO)** pre-trained model. It detects 91 COCO object classes live from your webcam, or from video files and static images.
+A real-time object detection web application and CLI built with **Flask**, **OpenCV DNN**, and the **SSD MobileNet V3 (COCO)** pre-trained model. Supports live browser webcam detection, drag-and-drop image upload detection, snapshot saving, and a standalone OpenCV desktop mode.
 
 ## Features
 
-- **Live Webcam Detection** with automatic OS camera backend selection (`DirectShow` / `MSMF` fallback on Windows)
-- **91 COCO Object Classes** loaded from [`ods/coco.names`](ods/coco.names)
-- **Non-Maximum Suppression (NMS)** & confidence score labels on bounding boxes
-- **Live FPS & Object Counter** overlay on video streams
-- **Flexible Inputs**: works with webcams (`--source 0`), video files, or images, and can save annotated outputs (`--output`)
-- **Path-Independent Execution**: run from either the repository root or inside `ods/`
+- **Web UI (`ods/app.py`)**
+  - **Live Camera Mode:** Uses browser `getUserMedia` to stream webcam frames to `/detect`, drawing bounding boxes, confidence scores, live FPS, latency (`ms / frame`), and per-class object counts in real time.
+  - **Upload Image Mode:** Drag-and-drop or select JPG, PNG, or WEBP images, dynamically adjust the confidence threshold slider, and download the annotated result.
+  - **Snapshots:** Save annotated frames from either live camera or uploaded images as PNGs.
+- **Standalone Desktop Mode (`ods/main.py`)**
+  - Direct OpenCV HighGUI window for local webcam, video file, or single-image detection.
+- **91 COCO Object Classes** loaded from [`ods/coco.names`](ods/coco.names).
+- **Cloud-Ready:** Configured with `0.0.0.0:$PORT`, `/health` check endpoint, thread-safe model inference lock, `Procfile`, and environment-marked `requirements.txt`.
 
 ## Project Structure
 
 ```text
 object-detection/
 ├── .gitignore
+├── Procfile
 ├── README.md
 ├── requirements.txt
 └── ods/
     ├── .gitignore
     ├── README.md
+    ├── app.py
     ├── coco.names
     ├── frozen_inference_graph.pb
     ├── main.py
-    └── ssd_mobilenet_v3_large_coco_2020_01_14.pbtxt
+    ├── requirements.txt
+    ├── ssd_mobilenet_v3_large_coco_2020_01_14.pbtxt
+    └── templates/
+        └── index.html
 ```
 
-## Prerequisites
-
-- Python **3.10+**
-- A working webcam (for live camera mode)
-
-> **Note:** Make sure `opencv-python` (not `opencv-python-headless`) is installed so `cv2.imshow` can display the live detection window.
-
-## Installation
+## Run Locally (Web App)
 
 1. **Clone the repository**
    ```bash
@@ -42,7 +42,7 @@ object-detection/
    cd object-detection
    ```
 
-2. **Create and activate a virtual environment** (recommended)
+2. **Create and activate a virtual environment**
    - **Windows (PowerShell):**
      ```powershell
      python -m venv .venv
@@ -59,57 +59,53 @@ object-detection/
    pip install -r requirements.txt
    ```
 
-## Usage
+4. **Start the Flask server**
+   ```bash
+   python ods/app.py
+   ```
+   Or from inside `ods/`:
+   ```bash
+   cd ods
+   python app.py
+   ```
 
-### Run Live Webcam Detection
+5. **Open in your browser**
+   Visit [http://127.0.0.1:5000](http://127.0.0.1:5000)
 
-From the repository root:
+   > **Important:** Use `http://127.0.0.1:5000` or `http://localhost:5000` (or HTTPS when hosted). Browsers block webcam access (`navigator.mediaDevices.getUserMedia`) on plain `http://` LAN IP addresses.
+
+## Run Standalone Desktop Script (`ods/main.py`)
+
+If you want to run detection directly in an OpenCV window without the web UI:
+
 ```bash
+pip install -r ods/requirements.txt
 python ods/main.py
 ```
 
-Or from inside `ods/`:
-```bash
-cd ods
-python main.py
-```
+Press **`q`** or **`Esc`** to quit. Optional flags:
+- `--source 1` — switch webcam index or pass an image/video path
+- `--conf 0.5` — confidence threshold (`0.0`–`1.0`)
+- `--nms 0.45` — Non-Maximum Suppression IoU threshold (`0.0`–`1.0`)
+- `--output out.mp4` — save annotated output
 
-Press **`q`** or **`Esc`** (or close the window) to stop the live stream.
+## API Endpoints
 
-### Additional Options
-
-| Option | Default | Description |
+| Method | Endpoint | Description |
 | --- | --- | --- |
-| `--source` | `0` | Camera index (`0`, `1`, ...) or path to an image/video file |
-| `--conf` | `0.5` | Detection confidence threshold (`0.0` to `1.0`) |
-| `--nms` | `0.45` | Non-Maximum Suppression IoU threshold (`0.0` to `1.0`) |
-| `--width` | `640` | Webcam frame width in pixels |
-| `--height` | `480` | Webcam frame height in pixels |
-| `--brightness` | `None` | Optional webcam brightness override |
-| `--output` | `None` | Optional path to save annotated image or `.mp4` video |
-| `--no-display` | `False` | Run without opening a GUI window |
+| `GET` | `/` | Serves the web interface |
+| `GET` | `/health` | Returns `{"status": "ok"}` for health checks |
+| `POST` | `/detect` | Accepts multipart form `image` + optional `conf` (`0.05`–`1.0`); returns `{detections, width, height, ms}` |
 
-**Examples:**
-```bash
-# Use external camera index 1 with a lower confidence threshold
-python ods/main.py --source 1 --conf 0.45
+## Deploying Live (Render / Railway)
 
-# Run detection on a video file and save the annotated output
-python ods/main.py --source sample.mp4 --output output.mp4
+Because this project runs Python + OpenCV on the backend, it cannot be hosted on static-only hosts like GitHub Pages. Deploy it on a Python web host such as **Render** or **Railway**:
 
-# Run detection on a single image
-python ods/main.py --source photo.jpg --output detected.jpg
-```
+- **Build Command:** `pip install -r requirements.txt`
+- **Start Command:** `gunicorn --chdir ods app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4` (already configured in [`Procfile`](Procfile))
+- Note: Root [`requirements.txt`](requirements.txt) automatically installs `opencv-python-headless` on Linux hosts so OpenCV runs cleanly without X11/OpenGL system libraries.
 
 ## Troubleshooting
 
-- **Camera fails to open / black screen:**
-  - Close other apps using the camera (Zoom, Teams, browser tabs, Camera app).
-  - On Windows, verify **Settings > Privacy & security > Camera** allows desktop apps to access your camera.
-  - Try another camera index with `--source 1`.
-- **`cv2.imshow` error or window doesn't appear:**
-  - Ensure `opencv-python` (not `opencv-python-headless`) is installed:
-    ```bash
-    pip uninstall -y opencv-python-headless
-    pip install opencv-python
-    ```
+- **Browser says camera could not start:** Ensure no other app is using the webcam, allow camera permissions in the browser, and open the app on `http://127.0.0.1:5000` (or `https://...` when deployed).
+- **No objects detected:** Lower the **Confidence threshold** slider (e.g., to `35%–45%`) and check lighting.
