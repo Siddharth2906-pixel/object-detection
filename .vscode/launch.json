@@ -8,7 +8,12 @@
       "program": "${workspaceFolder}/ods/app.py",
       "cwd": "${workspaceFolder}/ods",
       "console": "integratedTerminal",
-      "justMyCode": true
+      "justMyCode": true,
+      "serverReadyAction": {
+        "pattern": "Running on (https?://127\\.0\\.0\\.1:[0-9]+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
     },
     {
       "name": "Run Live Camera (OpenCV - ods/main.py)",
