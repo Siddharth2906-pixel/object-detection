@@ -1,33 +1,37 @@
-# Object Detection System (Flask + OpenCV)
+# Object Detection System
 
-A real-time object detection web application and CLI built with **Flask**, **OpenCV DNN**, and the **SSD MobileNet V3 (COCO)** pre-trained model. Supports live browser webcam detection, drag-and-drop image upload detection, snapshot saving, and a standalone OpenCV desktop mode.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20App-e5368b?style=for-the-badge)](https://siddharth2906-pixel.github.io/object-detection/)
+
+> **Live Web App (GitHub Pages):** **[https://siddharth2906-pixel.github.io/object-detection/](https://siddharth2906-pixel.github.io/object-detection/)**
+
+A real-time object detection project featuring both:
+- **Browser-Native Live Demo ([`index.html`](index.html)):** Runs directly on **GitHub Pages** using **TensorFlow.js + COCO-SSD** (no backend server required).
+- **Python Flask Web App & Desktop CLI (`ods/`):** Powered by **Flask**, **OpenCV DNN**, and **SSD MobileNet V3 (COCO)** (`frozen_inference_graph.pb`).
 
 ## Features
 
-- **Web UI (`ods/app.py`)**
-  - **Live Camera Mode:** Uses browser `getUserMedia` to stream webcam frames to `/detect`, drawing bounding boxes, confidence scores, live FPS, latency (`ms / frame`), and per-class object counts in real time.
-  - **Upload Image Mode:** Drag-and-drop or select JPG, PNG, or WEBP images, dynamically adjust the confidence threshold slider, and download the annotated result.
-  - **Snapshots:** Save annotated frames from either live camera or uploaded images as PNGs.
-- **Standalone Desktop Mode (`ods/main.py`)**
-  - Direct OpenCV HighGUI window for local webcam, video file, or single-image detection.
+- **Live Camera Mode:** Real-time webcam detection with bounding boxes, confidence scores, live FPS, latency (`ms / frame`), and per-class object counts.
+- **Upload Image Mode:** Drag-and-drop or select JPG, PNG, or WEBP images, dynamically adjust the confidence threshold slider, and save annotated PNG results.
+- **Standalone Desktop Mode (`ods/main.py`):** Direct OpenCV HighGUI window for local webcam, video file, or single-image detection.
 - **91 COCO Object Classes** loaded from [`ods/coco.names`](ods/coco.names).
-- **Cloud-Ready:** Configured with `0.0.0.0:$PORT`, `/health` check endpoint, thread-safe model inference lock, `Procfile`, and environment-marked `requirements.txt`.
+- **Cloud-Ready Flask Backend:** Configured with `0.0.0.0:$PORT`, `/health` check endpoint, thread-safe model inference lock, `Procfile`, and environment-marked `requirements.txt`.
 
 ## Project Structure
 
 ```text
 object-detection/
 ├── .gitignore
-├── Procfile
+├── index.html          # Browser-native live demo (GitHub Pages)
+├── Procfile            # Gunicorn start config for Render / Railway
 ├── README.md
 ├── requirements.txt
 └── ods/
     ├── .gitignore
     ├── README.md
-    ├── app.py
+    ├── app.py          # Flask + OpenCV web server
     ├── coco.names
     ├── frozen_inference_graph.pb
-    ├── main.py
+    ├── main.py         # Standalone OpenCV CLI / webcam detector
     ├── requirements.txt
     ├── ssd_mobilenet_v3_large_coco_2020_01_14.pbtxt
     └── templates/
